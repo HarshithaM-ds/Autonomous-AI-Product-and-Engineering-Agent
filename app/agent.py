@@ -32,7 +32,7 @@ Reply briefly in plain language."""
 def state(db, case_id: int) -> str:
     c = dict(db.execute("SELECT * FROM cases WHERE id=?", (case_id,)).fetchone())
     reqs = store.rows(db, "SELECT key,value,author,status FROM requirements WHERE case_id=?", case_id)
-    approvals = store.rows(db, "SELECT kind,status,note FROM approvals WHERE case_id=?", case_id)
+    approvals = store.rows(db, "SELECT kind,status,note,decided_by FROM approvals WHERE case_id=?", case_id)
     keep = {k: c[k] for k in ("status", "type", "confidence", "facts", "unknowns", "hypotheses")}
     return "Current case state:\n" + json.dumps({**keep, "requirements": reqs, "approvals": approvals})
 
