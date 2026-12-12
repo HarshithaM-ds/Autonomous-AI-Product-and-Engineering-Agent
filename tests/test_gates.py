@@ -110,6 +110,8 @@ def test_prd_needs_approval_before_ticket(db):
     sections = {k: "x" for k in ("problem", "affected_users", "business_impact", "existing_capabilities")}
     sections |= {k: ["x"] for k in ("alternatives", "requirements", "edge_cases", "open_questions",
                                     "acceptance_criteria", "success_metrics")}
+    for _ in range(2):  # the user has stated the problem and answered a question
+        db.execute("INSERT INTO messages(case_id,author,payload,at) VALUES (1,'ravi','{}','')")
     call(db, "publish_prd", **sections)
     assert "BLOCKED" in call(db, "create_ticket", title="x", body="y")
     with pytest.raises(ValueError):

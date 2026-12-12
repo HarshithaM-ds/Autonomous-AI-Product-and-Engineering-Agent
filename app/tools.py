@@ -223,6 +223,10 @@ def set_requirement(db, case, key, value, author="agent"):
       success_metrics=LIST)
 def publish_prd(db, case, **sections):
     require_type(db, case, "new_feature", "enhancement")
+    replies = db.execute("SELECT COUNT(*) FROM messages WHERE case_id=? AND author!='agent'", (case,)).fetchone()[0]
+    if replies < 2:
+        raise Blocked("Ask the user about the current problem, affected users and success measure, "
+                      "then wait for the answer before writing a PRD.")
     if db.execute("SELECT 1 FROM requirements WHERE case_id=? AND status='conflict'", (case,)).fetchone():
         raise Blocked("Resolve the open requirement conflicts first.")
     if not sections["success_metrics"] or not sections["acceptance_criteria"]:
