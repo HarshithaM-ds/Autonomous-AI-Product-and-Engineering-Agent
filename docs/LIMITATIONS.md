@@ -12,3 +12,6 @@
 - One sample product with a small test suite; passing tests does not prove a fix is complete.
 - On free hosting the database may be lost on restart.
 - The model can invent targets in a PRD despite instructions. PM review is the safeguard; numbers are not checked in code.
+- Engineering tickets are short and do not copy the PRD's acceptance criteria.
+- On very vague bug reports ("the dashboard is not working") the agent can skip clarification and fix whatever fault it finds. Human PR review is the safeguard.
+- It sometimes asks more than two questions in one reply.
