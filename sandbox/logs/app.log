@@ -1,0 +1,5 @@
+2026-12-10T01:31:02+05:30 INFO  payments payment id=1 account=A101 amount=5000 stored paid_at_utc=2026-12-09 20:00:00
+2026-12-10T14:35:00+05:30 WARN  payments payment id=4 account=A104 amount=2000 reversed reason=bank_bounce
+2026-12-10T19:00:04+05:30 INFO  dialer call blocked account=A106 reason=outside_calling_window hour=19
+2026-12-11T01:30:11+05:30 INFO  payments payment id=5 account=A105 amount=7000 stored paid_at_utc=2026-12-10 20:00:00
+2026-12-11T09:05:40+05:30 INFO  dashboard daily_total day=2026-12-10 value=16000
