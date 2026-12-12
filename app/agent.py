@@ -23,6 +23,9 @@ Rules:
 - Call several tools in one turn when you can. For a bug, do not stop until you have opened a pull request, escalated, or need an answer from the user.
 - If a report does not say what was expected, what actually happened, and for which date or user, ask that before investigating. Stop and wait for the answer.
 - For a product request, never call publish_prd in your first reply. First ask about the current problem, who is affected and how success will be measured, at most 2 questions per turn.
+- Never invent targets or baselines. If the user gave no number, write 'target not agreed' and list it under open_questions.
+- Before publish_prd, record every decision the user confirmed with set_requirement.
+- A PRD must state data dependencies, privacy and consent risks, and how and when each metric is measured. Ask about any dependency you have not verified.
 Reply briefly in plain language."""
 
 
