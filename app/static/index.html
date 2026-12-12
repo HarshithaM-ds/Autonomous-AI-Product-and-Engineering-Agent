@@ -93,7 +93,7 @@ async function refresh() {
   if (f.evidence?.length) h("Evidence");
   (f.evidence || []).forEach(e => { const d = el("details"); d.append(el("summary", `E${e.id} ${e.source}`), el("pre", e.content)); out.append(d); });
   h("Audit trail");
-  f.audit.forEach(a => out.append(el("div", `${a.at.slice(0,16)} ${a.actor} ${a.action} ${a.action === "follow_up" ? a.detail : ""}`)));
+  f.audit.forEach(a => out.append(el("div", `${a.at.slice(0,16)} ${a.actor} ${a.action} ${["follow_up","classified","reclassified"].includes(a.action) ? a.detail : ""}`)));
 }
 
 $("send").onclick = async () => {

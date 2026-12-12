@@ -252,6 +252,9 @@ def escalate(db, case, summary):
     if db.execute("SELECT 1 FROM tickets WHERE case_id=? AND status!='done'", (case,)).fetchone():
         return "Already escalated."
     c = db.execute("SELECT * FROM cases WHERE id=?", (case,)).fetchone()
+    if (c["type"] == "bug" and c["tokens"] < config.MAX_CASE_TOKENS
+            and not db.execute("SELECT 1 FROM test_runs WHERE case_id=?", (case,)).fetchone()):
+        raise Blocked("Investigate first: run_tests before escalating.")
     attempts = store.rows(db, "SELECT passed,output FROM test_runs WHERE case_id=? AND patched=1", case)
     body = json.dumps({"summary": summary, "facts": json.loads(c["facts"]), "unknowns": json.loads(c["unknowns"]),
                        "hypotheses": json.loads(c["hypotheses"]), "diff_tried": workspace.diff(case),
