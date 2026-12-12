@@ -11,3 +11,4 @@
 - Conflicting knowledge documents are returned with dates; there is no automatic precedence.
 - One sample product with a small test suite; passing tests does not prove a fix is complete.
 - On free hosting the database may be lost on restart.
+- The model can invent targets in a PRD despite instructions. PM review is the safeguard; numbers are not checked in code.
