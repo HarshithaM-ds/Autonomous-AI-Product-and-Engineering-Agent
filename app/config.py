@@ -13,6 +13,6 @@ MODEL_SMART = os.getenv("MODEL_SMART", "") or MODEL_FAST
 PRICE_PER_1K = float(os.getenv("PRICE_PER_1K", "0"))
 DEMO_KEY = os.getenv("DEMO_KEY", "")
 
-MAX_STEPS = 12            # tool rounds per user message
+MAX_STEPS = 30            # tool rounds per user message
 MAX_CASE_TOKENS = 200_000  # hard budget per case
 MAX_FAILED_TESTS = 3       # failed fix attempts before escalation

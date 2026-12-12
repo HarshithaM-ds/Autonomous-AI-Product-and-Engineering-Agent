@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Casefile</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font:14px/1.5 system-ui,sans-serif;background:#f4f2ec;color:#1d2321}
+  header{display:flex;gap:12px;align-items:center;padding:10px 16px;background:#173f35;color:#fff}
+  header b{margin-right:auto;font-size:18px}
+  main{display:grid;grid-template-columns:220px 1fr 1fr;gap:12px;padding:12px;height:calc(100vh - 56px)}
+  section{background:#fff;border:1px solid #ddd8cc;border-radius:8px;padding:12px;overflow:auto}
+  button,select,input,textarea{font:inherit;padding:6px 10px;border-radius:6px;border:1px solid #bbb5a8}
+  button{cursor:pointer;background:#fff} textarea{width:100%}
+  .row{cursor:pointer;padding:6px;border-bottom:1px solid #eee}
+  .msg{white-space:pre-wrap;padding:8px;border-radius:8px;margin:6px 0;background:#eef3f0}
+  .msg.agent{background:#f7f4ea} pre{white-space:pre-wrap;background:#f6f6f6;padding:8px;font-size:12px}
+  .tag{font-size:12px;border:1px solid #173f35;border-radius:10px;padding:0 8px;margin-right:4px}
+  .card{border:1px solid #ddd8cc;border-radius:6px;padding:8px;margin:6px 0}
+  h3{margin:14px 0 4px;font-size:13px;text-transform:uppercase;color:#6b665a}
+  @media(max-width:900px){main{grid-template-columns:1fr;height:auto}}
+</style>
+</head>
+<body>
+<header><b>Casefile</b>
+  <select id="user"><option>ravi</option><option>meena</option><option>priya</option>
+    <option>arjun</option><option>kavya</option><option>admin</option></select>
+  <input id="key" type="password" placeholder="demo key">
+  <button id="tick">Advance 1 day</button>
+</header>
+<main>
+  <section><button id="new">New case</button><div id="list"></div></section>
+  <section><div id="chat">Describe a problem to open a case.</div>
+    <textarea id="text" rows="3" placeholder="What is going wrong, or what do you need?"></textarea>
+    <button id="send">Send</button> <span id="busy"></span></section>
+  <section id="file"></section>
+</main>
+<script>
+let current = null;
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+
+async function api(path, body) {
+  const r = await fetch(path, {method: body ? "POST" : "GET", body: body && JSON.stringify(body),
+    headers: {"Content-Type": "application/json", "X-User": $("user").value, "X-Demo-Key": $("key").value}});
+  const data = await r.json().catch(() => ({detail: r.statusText}));
+  if (!r.ok) { alert(data.detail); throw new Error(data.detail); }
+  return data;
+}
+const act = (label, fn) => { const b = el("button", label);
+  b.onclick = async () => { await fn(); await refresh(); }; return b; };
+
+async function refresh() {
+  $("list").replaceChildren(...(await api("/api/cases")).map(c => {
+    const d = el("div", `#${c.id} ${c.title} · ${c.status}`, "row");
+    d.onclick = () => { current = c.id; refresh(); }; return d; }));
+  if (!current) { $("chat").textContent = "Describe a problem to open a case."; $("file").textContent = ""; return; }
+  const f = await api(`/api/cases/${current}`), c = f.case, out = $("file");
+  $("chat").replaceChildren(...f.chat.map(m => el("div", `${m.author}: ${m.text}`, "msg " + m.author)));
+  out.replaceChildren();
+  const h = t => out.append(el("h3", t)), card = (...n) => { const d = el("div", undefined, "card"); d.append(...n); out.append(d); };
+  [c.status, c.type || "unclassified", c.confidence != null ? `confidence ${c.confidence}` : ""]
+    .filter(Boolean).forEach(t => out.append(el("span", t, "tag")));
+  h("Known"); c.facts.forEach(x => out.append(el("div", "• " + x)));
+  h("Still unknown"); c.unknowns.forEach(x => out.append(el("div", "• " + x)));
+  h("Hypotheses"); c.hypotheses.forEach(x => card(el("div", `${x.status}: ${x.statement}`),
+    el("small", `for ${(x.support||[]).join(" ")} · against ${(x.against||[]).join(" ")}`)));
+  if (f.approvals.length) h("Approvals");
+  f.approvals.forEach(a => { const d = a.detail ? JSON.parse(a.detail) : {};
+    const n = [el("b", `${a.kind} · ${a.status} · needs ${a.role}`), el("pre", d.diff || JSON.stringify(d, null, 1))];
+    if (a.status === "pending") n.push(act("Approve", () => api(`/api/approvals/${a.id}`, {approve: true})),
+      act("Reject", () => api(`/api/approvals/${a.id}`, {approve: false, note: prompt("Why?") || ""})));
+    card(...n); });
+  if (f.requirements.length) h("Requirements");
+  f.requirements.forEach(r => { const n = [el("div", `${r.key} = ${r.value} (${r.author}, v${r.version}, ${r.status})`)];
+    if (r.status === "conflict") n.push(
+      act("Accept new", () => api(`/api/cases/${current}/conflicts/${r.id}`, {approve: true})),
+      act("Keep agreed", () => api(`/api/cases/${current}/conflicts/${r.id}`, {approve: false})));
+    card(...n); });
+  if (f.prds.length) h("PRD versions");
+  f.prds.forEach(p => { const d = el("details"); d.append(el("summary", "Version " + p.version),
+    el("pre", JSON.stringify(JSON.parse(p.body), null, 2))); out.append(d); });
+  if (f.tickets.length) h("Tickets");
+  f.tickets.forEach(t => { const d = el("details"); d.append(el("summary", `T${t.id} ${t.title} · ${t.status}`), el("pre", t.body || ""));
+    card(d, act("Start", () => api(`/api/tickets/${t.id}`, {status: "in_progress"})),
+      act("Block", () => api(`/api/tickets/${t.id}`, {status: "blocked", blocker: prompt("Blocked by?") || ""})),
+      act("Done", () => api(`/api/tickets/${t.id}`, {status: "done"}))); });
+  h("Outcome");
+  out.append(act("Solved", () => api(`/api/cases/${current}/verify`, {approve: true})),
+    act("Not solved", () => api(`/api/cases/${current}/verify`, {approve: false, note: prompt("What is still wrong?") || ""})),
+    act("Correct the AI", () => { const t = prompt("What should it remember?");
+      return t && api(`/api/cases/${current}/feedback`, {text: t}); }));
+  if (f.evidence?.length) h("Evidence");
+  (f.evidence || []).forEach(e => { const d = el("details"); d.append(el("summary", `E${e.id} ${e.source}`), el("pre", e.content)); out.append(d); });
+  h("Audit trail");
+  f.audit.forEach(a => out.append(el("div", `${a.at.slice(0,16)} ${a.actor} ${a.action} ${a.action === "follow_up" ? a.detail : ""}`)));
+}
+
+$("send").onclick = async () => {
+  const text = $("text").value.trim(); if (!text) return;
+  $("send").disabled = true; $("busy").textContent = "Investigating…";
+  try {
+    const r = await api(current ? `/api/cases/${current}/messages` : "/api/cases", {text});
+    current = current || r.id; $("text").value = ""; await refresh();
+  } finally { $("send").disabled = false; $("busy").textContent = ""; }
+};
+$("new").onclick = () => { current = null; refresh(); };
+$("tick").onclick = async () => { const r = await api("/api/advance-day", {}); alert(r.follow_ups.join("\n") || "Nothing to chase"); refresh(); };
+$("user").onchange = refresh;
+refresh();
+</script>
+</body>
+</html>
