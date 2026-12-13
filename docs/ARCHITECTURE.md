@@ -25,6 +25,6 @@ model call, plus the last six user turns. Long-term knowledge is SQLite full-tex
 business documents, closed cases and human corrections, each with source and date.
 
 ## Cost and latency
-A cheaper model handles intake; a stronger one is used once a case is a bug. Each call records
+Intake and bug work can use different models; the demo uses Gemini 3.5 Flash-Lite for both.
 tokens, cost and milliseconds (`GET /api/metrics`). Limits: 30 tool rounds per message,
 200k tokens per case.
