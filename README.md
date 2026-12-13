@@ -3,7 +3,7 @@
 Describe a problem in plain language. Casefile gathers context, classifies it, investigates or
 writes a PRD, waits for human approval, follows up, and closes only when the outcome is checked.
 
-- **Live demo:** https://autonomous-ai-product-and-engineering.onrender.com (demo key = "Jyothi@123").
+- **Live demo:** https://autonomous-ai-product-and-engineering.onrender.com (demo key: `Jyothi@123`).
   The free service sleeps when idle, so the first load can take a minute.
 - **Demo video:** link to be added
 
