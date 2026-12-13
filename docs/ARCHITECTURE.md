@@ -26,5 +26,5 @@ business documents, closed cases and human corrections, each with source and dat
 
 ## Cost and latency
 A cheaper model handles intake; a stronger one is used once a case is a bug. Each call records
-tokens, cost and milliseconds (`GET /api/metrics`). Limits: 12 tool rounds per message,
+tokens, cost and milliseconds (`GET /api/metrics`). Limits: 30 tool rounds per message,
 200k tokens per case.

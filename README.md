@@ -3,7 +3,7 @@
 Describe a problem in plain language. Casefile gathers context, classifies it, investigates or
 writes a PRD, waits for human approval, follows up, and closes only when the outcome is checked.
 
-- **Live demo:** https://YOUR-APP-NAME.onrender.com (demo key shared in the submission).
+- **Live demo:** https://autonomous-ai-product-and-engineering.onrender.com (demo key = "Jyothi@123").
   The free service sleeps when idle, so the first load can take a minute.
 - **Demo video:** link to be added
 
@@ -21,12 +21,15 @@ writes a PRD, waits for human approval, follows up, and closes only when the out
 Safety rules are enforced in code: no patch before a failure is reproduced, no pull request
 unless tests pass, no feature ticket without an approved PRD, and human approval for changes.
 
-## Not implemented or partial
-- No single sign-on: users are picked from a list, protected by one shared demo key.
-- Follow-ups run from a button (admin, "Advance 1 day"), not a scheduler, and send no email or chat.
-- Search is keyword based, not semantic.
-- Model-written code is not run in a locked-down container.
-- See `docs/LIMITATIONS.md` for the rest.
+## Not implemented or partial, and why
+| Gap | Why |
+|---|---|
+| Single sign-on (users are picked from a list, one shared demo key) | Time went into the agent workflow and its safety gates |
+| Scheduled follow-ups and email or chat messages ("Advance 1 day" runs them) | A button shows the behaviour on demand in a demo |
+| Semantic search (search is keyword based) | SQLite full-text search needs no extra service and is enough for this small data set |
+| Locked-down container for model-written code | Needs infrastructure beyond a free single-instance host |
+
+See `docs/LIMITATIONS.md` for the rest.
 
 ## Run locally (Windows PowerShell)
 
@@ -55,11 +58,13 @@ ravi, meena (requesters), priya (pm), arjun (engineer), kavya (compliance), admi
 
 ## Demonstration scenarios
 
-1. **Ambiguous bug:** "The collection dashboard shows 16000 for 10 December but finance says 12000."
-2. **Ambiguous requirement:** "We need AI to improve agent productivity."
-3. **Classification:** "The system is not allowing agents to call customers after 7 PM. Please fix this."
-4. **Conflict:** in the scenario 2 case, meena contradicts ravi's requirement; priya decides.
-5. **Failed fix:** `python -m pytest -k "partial_fix or retry_limit" -v`
+| Scenario | Type this | Then | Observed |
+|---|---|---|---|
+| 1. Ambiguous bug | The collection dashboard shows 16000 for 10 December but finance says 12000. | As arjun approve the fix, as ravi click Solved | Investigated, fixed, approved and closed |
+| 2. Ambiguous requirement | We need AI to improve agent productivity. | Answer its questions, approve the PRD as priya | PRD approved, then ticket created |
+| 3. Classification | The system is not allowing agents to call customers after 7 PM. Please fix this. | Read the classification reason | Treated as configuration, no code patch |
+| 4. Conflict | In the scenario 2 case, switch to meena and contradict a requirement ravi gave | Decide as priya | Agreed value kept until the PM decided |
+| 5. Failed fix | Run `python -m pytest -k "partial_fix or retry_limit" -v` | No API key needed | Partial fix rejected, retry limit escalates |
 
 ## Testing and evaluation
 
