@@ -5,6 +5,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 
 import httpx
 
@@ -84,12 +85,13 @@ def open_github_pr(case_id: int, title: str, body: str) -> str:
     api = f"https://api.github.com/repos/{repo}"
     with httpx.Client(headers={"Authorization": f"Bearer {token}"}, timeout=30) as gh:
         base = gh.get(f"{api}/git/ref/heads/main").raise_for_status().json()["object"]["sha"]
-        branch = f"casefile/case-{case_id}-{base[:7]}"
+        branch = f"casefile/case-{case_id}-{int(time.time())}"
         gh.post(f"{api}/git/refs", json={"ref": f"refs/heads/{branch}", "sha": base}).raise_for_status()
         for name in changed_files(case_id):
             url = f"{api}/contents/sandbox/{name}"
             sha = gh.get(url, params={"ref": branch}).raise_for_status().json()["sha"]
-            content = base64.b64encode((path(case_id) / name).read_bytes()).decode()
+            raw = (path(case_id) / name).read_bytes().replace(b"\r\n", b"\n")
+            content = base64.b64encode(raw).decode()
             gh.put(url, json={"message": f"fix: {title}", "content": content, "sha": sha,
                               "branch": branch}).raise_for_status()
         pr = gh.post(f"{api}/pulls", json={"title": title, "body": body, "head": branch, "base": "main"})
