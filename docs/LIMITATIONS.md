@@ -15,3 +15,6 @@
 - Engineering tickets are short and do not copy the PRD's acceptance criteria.
 - On very vague bug reports ("the dashboard is not working") the agent can skip clarification and fix whatever fault it finds. Human PR review is the safeguard.
 - It sometimes asks more than two questions in one reply.
+- For compliance-restricted changes, the agent may wrongly suggest that written approval would allow it.
+- Hypotheses are not always recorded.
+- The evaluation scores mainly the first turn. It does not check that a bug was actually fixed: in the recorded run, case s1 passed its checks but stopped at the step limit. Conflict handling and failed-fix recovery are covered by tests and manual runs instead.
